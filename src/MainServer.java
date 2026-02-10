@@ -1,6 +1,5 @@
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.io.PrintWriter;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
 import java.net.Socket;
 
 public class MainServer {
@@ -8,25 +7,34 @@ public class MainServer {
     public static void main(String[] args) {
 
         try {
-            Server server = new Server(1234);
+            // Creazione del server sulla porta 5000
+            Server server = new Server(5000);
 
-            Socket socket = server.attendi();
+            while (true) {
+                // Attende la connessione di un client
+                Socket socket = server.attendiClient();
+                System.out.println("Client connesso");
 
-            BufferedReader in = new BufferedReader(
-                    new InputStreamReader(socket.getInputStream()));
-            PrintWriter out = new PrintWriter(
-                    socket.getOutputStream(), true);
+                // Stream per ricevere e inviare dati
+                DataInputStream in = new DataInputStream(socket.getInputStream());
+                DataOutputStream out = new DataOutputStream(socket.getOutputStream());
 
-            String messaggio = in.readLine();
-            System.out.println("Client: " + messaggio);
+                // Lettura del messaggio inviato dal client
+                String messaggio = in.readUTF();
+                System.out.println("Client dice: " + messaggio);
 
-            out.println("Ciao client!");
+                // Invio della risposta al client
+                out.writeUTF("Risposta del server: " + messaggio.toUpperCase());
 
-            socket.close();
+                // Chiusura della connessione
+                socket.close();
+            }
 
         } catch (Exception e) {
-            System.out.println("Errore server");
+            System.out.println("Errore nel server");
         }
     }
 }
+
+
 

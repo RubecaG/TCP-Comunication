@@ -2,17 +2,28 @@ public class MainClient {
 
     public static void main(String[] args) {
 
-        Client client = new Client();
+        try {
+            // Creazione del client
+            Client client = new Client();
 
-        client.connetti("localhost", 1234);
+            // Connessione al server
+            client.connetti("localhost", 5000);
 
-        client.scrivi("Ciao server");
+            // Invio di un messaggio
+            client.scrivi("Ciao dal client");
 
-        String risposta = client.leggi();
-        System.out.println("Server: " + risposta);
+            // Ricezione della risposta
+            String risposta = client.leggi();
+            System.out.println("Server dice: " + risposta);
 
-        client.chiudi();
+            // Chiusura della connessione
+            client.chiudi();
+
+        } catch (Exception e) {
+            System.out.println("Errore nel client");
+        }
     }
 }
+
 
 

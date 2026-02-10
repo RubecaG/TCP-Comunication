@@ -1,48 +1,35 @@
-
-import java.net.Socket;
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.io.PrintWriter;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
 import java.io.IOException;
+import java.net.Socket;
 
-public class Client  {
+public class Client {
 
   private Socket socket;
-  private BufferedReader in;
-  private PrintWriter out;
+  private DataInputStream in;
+  private DataOutputStream out;
 
   // Connessione al server
-  public void connetti(String server, int porta) {
-    try {
-      socket = new Socket(server, porta);
-      in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-      out = new PrintWriter(socket.getOutputStream(), true);
-      System.out.println("Connesso al server");
-    } catch (IOException e) {
-      System.out.println("Errore di connessione");
-    }
+  public void connetti(String host, int porta) throws IOException {
+    socket = new Socket(host, porta);
+    in = new DataInputStream(socket.getInputStream());
+    out = new DataOutputStream(socket.getOutputStream());
   }
 
-  // Invia un messaggio
-  public void scrivi(String messaggio) {
-    out.println(messaggio);
+  // Invio di un messaggio al server
+  public void scrivi(String messaggio) throws IOException {
+    out.writeUTF(messaggio);
   }
 
-  // Riceve un messaggio
-  public String leggi() {
-    try {
-      return in.readLine();
-    } catch (IOException e) {
-      return null;
-    }
+  // Lettura della risposta del server
+  public String leggi() throws IOException {
+    return in.readUTF();
   }
 
-  // Chiude la connessione
-  public void chiudi() {
-    try {
-      socket.close();
-    } catch (IOException e) {
-      System.out.println("Errore nella chiusura");
-    }
+  // Chiusura della connessione
+  public void chiudi() throws IOException {
+    socket.close();
   }
 }
+
+
